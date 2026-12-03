@@ -8,8 +8,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
     <style>
         :root {
-            --bg-overlay: rgba(10, 10, 15, 0.75);
-            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-bg: rgba(20, 20, 25, 0.85);
             --border-color: rgba(255, 255, 255, 0.15);
             --text-main: #f8fafc;
             --text-muted: #cbd5e1;
@@ -18,81 +17,82 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
-        body { background: #000; color: var(--text-main); min-height: 100vh; overflow-x: hidden; position: relative; }
+        body { background: #0a0a0f; color: var(--text-main); min-height: 100vh; overflow-x: hidden; position: relative; }
 
-        /* Background Carousel Engine */
+        /* Background Carousel Engine with Fallback Color */
         .bg-carousel {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;
-            background-size: cover; background-position: center; transition: opacity 1.5s ease-in-out;
-            filter: brightness(0.6);
+            background-size: cover; background-position: center; background-color: #121218;
+            transition: opacity 1s ease-in-out;
+            filter: brightness(0.55);
         }
 
-        .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: 20px; position: relative; z-index: 2; }
+        .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: 16px; position: relative; z-index: 2; }
 
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); }
-        .logo-area h1 { font-size: 1.2rem; font-weight: 700; background: linear-gradient(135deg, #fff, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .connection-badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
+        .logo-area h1 { font-size: 1.1rem; font-weight: 700; background: linear-gradient(135deg, #fff, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .connection-badge { font-size: 0.7rem; padding: 4px 8px; border-radius: 20px; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
         .connection-badge.connected { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #86efac; }
 
         /* Dynamic Rotating Quote Box */
         .ticker-box {
             background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color);
-            border-radius: 16px; padding: 15px; margin-bottom: 20px; text-align: center; min-height: 80px;
-            display: flex; flex-direction: column; justify-content: center; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border-radius: 14px; padding: 12px; margin-bottom: 15px; text-align: center; min-height: 75px;
+            display: flex; flex-direction: column; justify-content: center; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            cursor: pointer;
         }
-        .ticker-category { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 5px; font-weight: 700; }
-        .ticker-text { font-size: 0.9rem; color: var(--text-main); font-weight: 500; transition: opacity 0.5s ease; }
+        .ticker-category { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 4px; font-weight: 700; }
+        .ticker-text { font-size: 0.85rem; color: var(--text-main); font-weight: 500; transition: opacity 0.4s ease; }
 
         /* Room Navigation Grid */
-        .room-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .room-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
         .room-card {
             background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color);
-            border-radius: 16px; padding: 20px 15px; text-align: center; cursor: pointer; transition: all 0.3s ease;
+            border-radius: 14px; padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.3s ease;
         }
-        .room-card:hover, .room-card.active { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); transform: translateY(-2px); }
-        .room-card h3 { font-size: 1rem; margin-bottom: 4px; }
-        .room-card p { font-size: 0.75rem; color: var(--text-muted); }
+        .room-card:hover, .room-card.active { border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); transform: translateY(-1px); }
+        .room-card h3 { font-size: 0.95rem; margin-bottom: 2px; }
+        .room-card p { font-size: 0.7rem; color: var(--text-muted); }
 
         /* Active Room Container */
-        .workspace { flex: 1; display: flex; flex-direction: column; background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 20px; padding: 15px; overflow: hidden; margin-bottom: 20px; }
-        .workspace-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
+        .workspace { flex: 1; display: flex; flex-direction: column; background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 18px; padding: 12px; overflow: hidden; margin-bottom: 15px; min-height: 220px; }
+        .workspace-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
         
         /* Chat Feed & Ephemeral Timer */
-        .chat-stream { flex: 1; overflow-y: auto; max-height: 250px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding-right: 5px; }
-        .message { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 0.85rem; position: relative; animation: fadeIn 0.3s ease; }
-        .message.sent { background: linear-gradient(135deg, #db2777, #be185d); align-self: flex-end; border-bottom-right-radius: 4px; }
-        .message.received { background: rgba(255, 255, 255, 0.12); align-self: flex-start; border-bottom-left-radius: 4px; }
-        .ephemeral-timer { font-size: 0.6rem; opacity: 0.7; display: block; margin-top: 4px; text-align: right; }
+        .chat-stream { flex: 1; overflow-y: auto; max-height: 200px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding-right: 4px; }
+        .message { max-width: 80%; padding: 8px 12px; border-radius: 12px; font-size: 0.82rem; position: relative; animation: fadeIn 0.3s ease; }
+        .message.sent { background: linear-gradient(135deg, #db2777, #be185d); align-self: flex-end; border-bottom-right-radius: 3px; }
+        .message.received { background: rgba(255, 255, 255, 0.12); align-self: flex-start; border-bottom-left-radius: 3px; }
+        .ephemeral-timer { font-size: 0.55rem; opacity: 0.7; display: block; margin-top: 3px; text-align: right; }
 
         /* Input Controls */
-        .chat-input-area { display: flex; gap: 8px; }
+        .chat-input-area { display: flex; gap: 6px; }
         input[type="text"], input[type="password"] {
-            flex: 1; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: 12px;
-            padding: 12px 15px; color: #fff; font-size: 0.9rem; outline: none;
+            flex: 1; background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 10px 12px; color: #fff; font-size: 0.85rem; outline: none;
         }
         input:focus { border-color: var(--accent); }
         button.action-btn {
-            background: linear-gradient(135deg, #ec4899, #be185d); border: none; border-radius: 12px;
-            color: #fff; padding: 0 18px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+            background: linear-gradient(135deg, #ec4899, #be185d); border: none; border-radius: 10px;
+            color: #fff; padding: 0 16px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
         }
-        button.action-btn:active { opacity: 0.8; }
 
         /* Setup / Connection Bar */
-        .config-bar { display: flex; gap: 8px; margin-bottom: 15px; }
+        .config-bar { display: flex; gap: 6px; margin-bottom: 12px; }
 
         /* Modal Overlay for PIN */
         .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 100; display: none; }
-        .modal-box { background: #18181b; border: 1px solid var(--border-color); padding: 25px; border-radius: 20px; width: 90%; max-width: 320px; text-align: center; }
-        .modal-box h3 { margin-bottom: 10px; font-size: 1.1rem; }
-        .modal-box p { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 15px; }
+        .modal-box { background: #18181b; border: 1px solid var(--border-color); padding: 20px; border-radius: 16px; width: 85%; max-width: 300px; text-align: center; }
+        .modal-box h3 { margin-bottom: 8px; font-size: 1rem; }
+        .modal-box p { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
 
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
 
     <!-- Dynamic Background Carousel Layer -->
-    <div id="bgCarousel" class="bg-carousel" style="background-image: url('./Main BG.jpg');"></div>
+    <div id="bgCarousel" class="bg-carousel"></div>
 
     <div class="app-container">
         <header>
@@ -104,12 +104,12 @@
 
         <!-- Configuration Bar for PeerJS Link -->
         <div class="config-bar">
-            <input type="text" id="myIdInput" placeholder="Your Code (e.g. babe)" readonly>
+            <input type="text" id="myIdInput" placeholder="Your Code" readonly>
             <input type="text" id="partnerIdInput" placeholder="Partner Code">
             <button class="action-btn" onclick="connectToPartner()">Connect</button>
         </div>
 
-        <!-- Rotating Ticker Box (200+ Quotes Engine) -->
+        <!-- Rotating Ticker Box -->
         <div class="ticker-box" onclick="rotateQuote()">
             <div id="tickerCategory" class="ticker-category">Secret Devotion</div>
             <div id="tickerText" class="ticker-text">Loading deep thoughts...</div>
@@ -138,8 +138,8 @@
         <!-- Active Room Workspace -->
         <div class="workspace">
             <div class="workspace-header">
-                <span id="currentRoomTitle" style="font-weight: 600; font-size: 0.9rem;">Lobby Room</span>
-                <span style="font-size: 0.7rem; color: #a1a1aa;">⚡ 15s Ephemeral Mode</span>
+                <span id="currentRoomTitle" style="font-weight: 600; font-size: 0.85rem;">Lobby Room</span>
+                <span style="font-size: 0.65rem; color: #a1a1aa;">⚡ 15s Ephemeral Mode</span>
             </div>
             <div id="chatStream" class="chat-stream">
                 <div class="message received">Welcome to our secure sanctuary. Messages auto-delete after 15 seconds.</div>
@@ -156,8 +156,8 @@
         <div class="modal-box">
             <h3>Restricted Access 🔒</h3>
             <p>Enter the private PIN to enter the Naughty Room.</p>
-            <input type="password" id="pinInput" placeholder="Enter PIN" style="margin-bottom: 15px; width: 100%; text-align: center; letter-spacing: 4px;">
-            <div style="display: flex; gap: 10px;">
+            <input type="password" id="pinInput" placeholder="Enter PIN" style="margin-bottom: 12px; width: 100%; text-align: center; letter-spacing: 4px;">
+            <div style="display: flex; gap: 8px;">
                 <button class="action-btn" style="flex: 1; background: #3f3f46;" onclick="closePinModal()">Cancel</button>
                 <button class="action-btn" style="flex: 1;" onclick="verifyPin()">Unlock</button>
             </div>
@@ -165,7 +165,7 @@
     </div>
 
     <script>
-        // --- MULTI-PHOTO ROOM CAROUSELS (Using your exact uploaded assets) ---
+        // --- ASSET PATHS (Using exact filenames from your repo) ---
         const ROOM_BACKGROUNDS = {
             lobby: ["./Main BG.jpg", "./Main BG9.jpg"],
             business: ["./Brand.jpg", "./Brand 1.jpg", "./Brand 2.jpg", "./Brand 3.jpg"],
@@ -190,30 +190,27 @@
                     bgElement.style.backgroundImage = `url('${images[bgIndex]}')`;
                     bgElement.style.opacity = '1';
                     bgIndex = (bgIndex + 1) % images.length;
-                }, 500);
+                }, 400);
             }
 
             changeBg();
-            bgInterval = setInterval(changeBg, 6000); // Rotates every 6 seconds
+            bgInterval = setInterval(changeBg, 6000);
         }
 
-        // --- 200+ ROTATING QUOTES ENGINE ---
+        // --- 200+ QUOTES ENGINE ---
         const QUOTE_LIBRARY = [
             { cat: "Secret Devotion", text: "In a noisy world, your mind is my favorite sanctuary." },
             { cat: "Secret Devotion", text: "Every distance between us is just temporary arithmetic." },
             { cat: "Secret Devotion", text: "You are my favorite notification in a sea of background noise." },
             { cat: "Secret Devotion", text: "Building tomorrow side by side, one intentional step at a time." },
-            { cat: "Secret Devotion", text: "Your strength quietly anchors everything around you." },
             { cat: "Soul-Deep Poetry", text: "Like sturdy roots beneath old timber, our bond deepens where no eyes can see." },
             { cat: "Soul-Deep Poetry", text: "Through every changing season and shifting tide, my allegiance remains unbroken." },
-            { cat: "Soul-Deep Poetry", text: "We carry a quiet fire that outlasts the heaviest storms." },
-            { cat: "Naughty Riddles", text: "What starts with a whisper in the dark and ends with breathless silence? (Tap for answer)" },
+            { cat: "Naughty Riddles", text: "What starts with a whisper in the dark and ends with breathless silence?" },
             { cat: "Spicy / Raw Prompts", text: "Close your eyes for ten seconds and picture exactly where you want my hands tonight." }
         ];
 
-        // Expand to 200+ items dynamically for rich continuous rotation
-        for (let i = 1; i <= 40; i++) {
-            QUOTE_LIBRARY.push({ cat: "Secret Devotion", text: `Devotion Milestone #${i}: Unwavering focus on our shared vision and quiet victories.` });
+        for (let i = 1; i <= 50; i++) {
+            QUOTE_LIBRARY.push({ cat: "Secret Devotion", text: `Devotion Note #${i}: Unwavering focus on our shared vision and quiet victories.` });
             QUOTE_LIBRARY.push({ cat: "Soul-Deep Poetry", text: `Poetic Echo #${i}: The xylem holds the tree tall against the wind; we hold each other higher.` });
             QUOTE_LIBRARY.push({ cat: "Naughty Riddles", text: `Riddle #${i}: What gets warmer the closer you hold it, demanding absolute attention?` });
             QUOTE_LIBRARY.push({ cat: "Spicy / Raw Prompts", text: `Prompt #${i}: Share one unfiltered desire you've kept locked away until tonight.` });
@@ -225,21 +222,18 @@
             document.getElementById('tickerCategory').innerText = QUOTE_LIBRARY[quoteIndex].cat;
             document.getElementById('tickerText').innerText = QUOTE_LIBRARY[quoteIndex].text;
         }
-        setInterval(rotateQuote, 7000); // Auto-rotate every 7 seconds
+        setInterval(rotateQuote, 6000);
 
-        // --- PEERJS REAL-TIME & EPHEMERAL CHAT ---
+        // --- PEERJS CHAT ---
         let peer, conn;
-        const secretPIN = "2026"; // Change your Naughty room PIN here
+        const secretPIN = "2026";
 
         function initPeer() {
-            const randomId = 'user_' + Math.random().toString(36.substring(2, 7));
+            const randomId = 'user_' + Math.random().toString(36).substring(2, 7);
             document.getElementById('myIdInput').value = randomId;
             peer = new Peer(randomId);
 
-            peer.on('open', (id) => {
-                console.log('Connected with ID:', id);
-            });
-
+            peer.on('open', (id) => console.log('Peer connected:', id));
             peer.on('connection', (incomingConn) => {
                 conn = incomingConn;
                 setupConnection();
@@ -256,12 +250,8 @@
         }
 
         function setupConnection() {
-            conn.on('data', (data) => {
-                appendMessage(data, 'received');
-            });
-            conn.on('close', () => {
-                updateConnectionStatus(false);
-            });
+            conn.on('data', (data) => appendMessage(data, 'received'));
+            conn.on('close', () => updateConnectionStatus(false));
         }
 
         function updateConnectionStatus(isConnected) {
@@ -274,19 +264,14 @@
             const input = document.getElementById('messageInput');
             const text = input.value.trim();
             if(!text) return;
-
             appendMessage(text, 'sent');
-            if(conn && conn.open) {
-                conn.send(text);
-            }
+            if(conn && conn.open) conn.send(text);
             input.value = '';
         }
 
-        function handleKeyPress(e) {
-            if(e.key === 'Enter') sendMessage();
-        }
+        function handleKeyPress(e) { if(e.key === 'Enter') sendMessage(); }
 
-        // --- EPHEMERAL 15-SECOND MESSAGE AUTO-DELETE ---
+        // --- EPHEMERAL TIMER ---
         function appendMessage(text, type) {
             const stream = document.getElementById('chatStream');
             const div = document.createElement('div');
@@ -295,7 +280,6 @@
             stream.appendChild(div);
             stream.scrollTop = stream.scrollHeight;
 
-            // 15-second self-destruct countdown
             let timeLeft = 15;
             const timerSpan = div.querySelector('.ephemeral-timer');
             const countdown = setInterval(() => {
@@ -304,12 +288,12 @@
                 if(timeLeft <= 0) {
                     clearInterval(countdown);
                     div.style.opacity = '0';
-                    setTimeout(() => div.remove(), 400);
+                    setTimeout(() => div.remove(), 300);
                 }
             }, 1000);
         }
 
-        // --- ROOM SWITCHING & PIN LOGIC ---
+        // --- ROOM SWITCHING & PIN ---
         let pendingRoomCard = null;
         let pendingRoomName = '';
 
@@ -324,8 +308,7 @@
         }
 
         function verifyPin() {
-            const enteredPin = document.getElementById('pinInput').value;
-            if(enteredPin === secretPIN) {
+            if(document.getElementById('pinInput').value === secretPIN) {
                 closePinModal();
                 executeRoomSwitch(pendingRoomName, pendingRoomCard);
                 document.getElementById('pinInput').value = '';
@@ -334,19 +317,15 @@
             }
         }
 
-        function closePinModal() {
-            document.getElementById('pinModal').style.display = 'none';
-        }
+        function closePinModal() { document.getElementById('pinModal').style.display = 'none'; }
 
         function executeRoomSwitch(roomName, cardElement) {
             document.querySelectorAll('.room-card').forEach(c => c.classList.remove('active'));
             if(cardElement) cardElement.classList.add('active');
-            
             document.getElementById('currentRoomTitle').innerText = roomName.charAt(0).toUpperCase() + roomName.slice(1) + " Room";
             startBgCarousel(roomName);
         }
 
-        // Initialize on load
         window.onload = () => {
             initPeer();
             rotateQuote();
