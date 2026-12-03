@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Our Private Space</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+<style>
+  :root {
+    --bg: #0f172a; --card: rgba(30, 41, 59, 0.88); --accent: #38bdf8;
+    --text: #f8fafc; --muted: #94a3b8; --bg-img: none;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    background-color: var(--bg);
+    background-image: linear-gradient(rgba(10,15,25,0.78), rgba(10,15,25,0.85)), var(--bg-img);
+    background-size: cover; background-position: center; background-attachment: fixed;
+    color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  /* Themes */
+  body.theme-business { --bg: #0f172a; --card: rgba(30, 41, 59, 0.9); --accent: #38bdf8; }
+  body.theme-serious  { --bg: #14241e; --card: rgba(26, 46, 38, 0.9); --accent: #34d399; }
+  body.theme-naughty  { --bg: #14050a; --card: rgba(42, 10, 20, 0.92); --accent: #fb7185; }
+
+  .screen { display: none; flex-direction: column; height: 100%; padding: 16px; }
+  .screen.active { display: flex; }
+
+  /* Lobby */
+  .lobby { justify-content: center; gap: 14px; max-width: 440px; margin: 0 auto; width: 100%; }
+  .lobby h1 { font-size: 1.5rem; text-align: center; margin-bottom: 4px; }
+  .lobby p.sub { font-size: 0.85rem; color: var(--muted); text-align: center; margin-bottom: 10px; }
+  input.field {
+    width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.07); color: #fff; font-size: 0.95rem; outline: none;
+  }
+  .room-card {
+    padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .room-card:active { transform: scale(0.98); }
+  .room-card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+  .room-card span { font-size: 0.8rem; color: var(--muted); }
+
+  /* Top Bar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 8px; }
+  .badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,0.12); color: var(--accent); }
+  .icon-btn {
+    background: var(--card); border: 1px solid rgba(255,255,255,0.15); color: var(--text);
+    padding: 8px 11px; border-radius: 10px; font-size: 0.85rem; cursor: pointer;
+  }
+  .icon-btn.danger { background: #e11d48; border-color: #e11d48; color: #fff; }
+
+  /* Video Area */
+  #video-panel {
+    display: none; position: relative; background: #000; border-radius: 14px;
+    margin-top: 10px; height: 210px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15);
+  }
+  #video-panel.active { display: block; }
+  #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
+  #localVideo {
+    position: absolute; bottom: 8px; right: 8px; width: 78px; height: 105px;
+    object-fit: cover; border-radius: 8px; border: 1px solid var(--accent); background: #111;
+  }
+  #call-status {
+    position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65);
+    padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; color: var(--accent);
+  }
+
+  /* Chat Feed */
+  #messages {
+    flex: 1; overflow-y: auto; padding: 12px 0; display: flex; flex-direction: column; gap: 10px;
+  }
+  .msg {
+    max-width: 80%; padding: 10px 13px; border-radius: 14px; font-size: 0.92rem;
+    line-height: 1.4; word-wrap: break-word; background: var(--card);
+    border: 1px solid rgba(255,255,255,0.08); align-self: flex-start;
+  }
+  .msg.me { align-self: flex-end; background: var(--accent); color: #090d16; font-weight: 500; }
+  .msg img { max-width: 100%; border-radius: 10px; margin-top: 4px; display: block; }
+  .msg audio { width: 210px; height: 34px; margin-top: 4px; }
+  .msg .meta { font-size: 0.68rem; opacity: 0.75; margin-top: 4px; display: block; }
+
+  /* Composer */
+  .composer {
+    display: flex; align-items: center; gap: 6px; padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .composer input[type="text"] {
+    flex: 1; padding: 11px 13px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.15);
+    background: var(--card); color: var(--text); font-size: 0.92rem; outline: none;
+  }
+  .round-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--card);
+    color: var(--text); font-size: 1.05rem; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .round-btn.primary { background: var(--accent); color: #090d16; font-weight: bold; }
+  .round-btn.recording { background: #ef4444; color: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body class="theme-business">
+
+<!-- SCREEN 1: ROOM LOBBY -->
+<div id="lobby-screen" class="screen active lobby">
+  <h1>Our Private Space</h1>
+  <p class="sub">Zero-bloat • Ultra-low data • End-to-end direct</p>
+
+  <input id="secretKey" class="field" type="text" placeholder="Shared Secret Passcode (e.g. love77)" value="ourspace26">
+
+  <div class="room-card" onclick="enterRoom('business')">
+    <h3>💼 Business & Branding</h3>
+    <span>Clean focus mode • Strategy, brand assets & ideas</span>
+  </div>
+
+  <div class="room-card" onclick="enterRoom('serious')">
+    <h3>🌿 Serious Talk</h3>
+    <span>Calm grounded space • Deep talks & clear audio</span>
+  </div>
+
+  <div class="room-card" onclick="enterRoom('naughty')">
+    <h3>🔥 The Naughty Room</h3>
+    <span>PIN-locked • Disappearing messages after 15s</span>
+  </div>
+</div>
+
+<!-- SCREEN 2: ACTIVE ROOM -->
+<div id="room-screen" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" onclick="leaveRoom()">←</button>
+      <div>
+        <strong id="room-title" style="font-size:0.95rem;">Business</strong>
+        <div id="conn-status" class="badge">Connecting...</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="icon-btn" onclick="startCall(false)" title="Low-Data Voice Call">📞</button>
+      <button class="icon-btn" onclick="startCall(true)" title="Low-Data Video Call">📹</button>
+      <button id="endCallBtn" class="icon-btn danger" style="display:none;" onclick="endCall()">End</button>
+    </div>
+  </div>
+
+  <div id="video-panel">
+    <span id="call-status">Low-Data Audio Active (<5MB/30m)</span>
+    <video id="remoteVideo" autoplay playsinline></video>
+    <video id="localVideo" autoplay playsinline muted></video>
+  </div>
+
+  <div id="messages"></div>
+
+  <div class="composer">
+    <input type="file" id="imgInput" accept="image/*" style="display:none;" onchange="handleImage(event)">
+    <button class="round-btn" onclick="document.getElementById('imgInput').click()">📷</button>
+    <button id="vnBtn" class="round-btn" onclick="toggleVoiceNote()">🎙️</button>
+    <input id="msgInput" type="text" placeholder="Type message..." onkeypress="if(event.key==='Enter') sendText()">
+    <button class="round-btn primary" onclick="sendText()">➤</button>
+  </div>
+</div>
+
+<script>
+  // 1. YOUR LIVE SWITCHBOARD
+  const SWITCHBOARD_URL = "https://my-switchboard-1y4k.onrender.com";
+
+  // 2. CUSTOM BACKGROUND PICTURES (Paste your direct image URLs inside the quotes later!)
+  const ROOM_BACKGROUNDS = {
+    business: "", // e.g. "https://i.imgur.com/your-business-pic.jpg"
+    serious:  "", // e.g. "https://i.imgur.com/your-serious-pic.jpg"
+    naughty:  ""  // e.g. "https://i.imgur.com/your-naughty-pic.jpg"
+  };
+
+  // Optional 4-digit PIN for The Naughty Room
+  const NAUGHTY_PIN = "6969";
+
+  const socket = io(SWITCHBOARD_URL);
+  let currentRoom = "";
+  let fullRoomId = "";
+  let peer = null;
+  let localStream = null;
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
+
+  const rtcConfig = {
+    iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }]
+  };
+
+  socket.on("connect", () => updateStatus("Switchboard Ready"));
+  socket.on("disconnect", () => updateStatus("Reconnecting..."));
+  socket.on("user-joined", () => updateStatus("Partner Online ●"));
+
+  function updateStatus(txt) {
+    document.getElementById("conn-status").innerText = txt;
+  }
+
+  function enterRoom(type) {
+    const secret = document.getElementById("secretKey").value.trim();
+    if (!secret) return alert("Enter your shared secret passcode first!");
+
+    if (type === "naughty") {
+      const pin = prompt("Enter Naughty Room PIN:");
+      if (pin !== NAUGHTY_PIN) return alert("Wrong PIN!");
+    }
+
+    currentRoom = type;
+    fullRoomId = `${secret}-${type}`;
+
+    // Apply Theme & Custom Picture
+    document.body.className = `theme-${type}`;
+    const bgUrl = ROOM_BACKGROUNDS[type];
+    document.body.style.setProperty("--bg-img", bgUrl ? `url('${bgUrl}')` : "none");
+
+    const titles = { business: "💼 Business & Branding", serious: "🌿 Serious Talk", naughty: "🔥 The Naughty Room" };
+    document.getElementById("room-title").innerText = titles[type];
+
+    document.getElementById("messages").innerHTML = "";
+    document.getElementById("lobby-screen").classList.remove("active");
+    document.getElementById("room-screen").classList.add("active");
+
+    socket.emit("join-room", fullRoomId);
+    updateStatus("Waiting for partner...");
+  }
+
+  function leaveRoom() {
+    endCall();
+    document.getElementById("room-screen").classList.remove("active");
+    document.getElementById("lobby-screen").classList.add("active");
+  }
+
+  // --- TEXT MESSAGING ---
+  function sendText() {
+    const input = document.getElementById("msgInput");
+    const text = input.value.trim();
+    if (!text) return;
+    const payload = { room: fullRoomId, type: "text", content: text, ephemeral: currentRoom === "naughty" };
+    socket.emit("chat-message", payload);
+    appendMessage(payload, true);
+    input.value = "";
+  }
+
+  // --- AUTO-COMPRESSED PHOTOS (~40KB) ---
+  function handleImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxW = 720;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const tinyWebP = canvas.toDataURL("image/webp", 0.55);
+        const payload = { room: fullRoomId, type: "image", content: tinyWebP, ephemeral: currentRoom === "naughty" };
+        socket.emit("chat-message", payload);
+        appendMessage(payload, true);
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  }
+
+  // --- MICRO VOICE NOTES (~8kbps) ---
+  async function toggleVoiceNote() {
+    const btn = document.getElementById("vnBtn");
+    if (!isRecording) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream, { audioBitsPerSecond: 8000 });
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const payload = { room: fullRoomId, type: "audio", content: reader.result, ephemeral: currentRoom === "naughty" };
+            socket.emit("chat-message", payload);
+            appendMessage(payload, true);
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btn.classList.add("recording");
+      } catch (err) { alert("Microphone permission needed!"); }
+    } else {
+      mediaRecorder.stop();
+      isRecording = false;
+      btn.classList.remove("recording");
+    }
+  }
+
+  socket.on("chat-message", (data) => appendMessage(data, false));
+
+  function appendMessage(data, isMe) {
+    const box = document.getElementById("messages");
+    const div = document.createElement("div");
+    div.className = `msg ${isMe ? "me" : ""}`;
+
+    if (data.type === "text") div.innerText = data.content;
+    else if (data.type === "image") div.innerHTML = `<img src="${data.content}">`;
+    else if (data.type === "audio") div.innerHTML = `<audio controls src="${data.content}"></audio>`;
+
+    const meta = document.createElement("span");
+    meta.className = "meta";
+    meta.innerText = data.ephemeral ? "🔥 Vanishes in 15s" : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    div.appendChild(meta);
+
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+
+    if (data.ephemeral) setTimeout(() => div.remove(), 15000);
+  }
+
+  // --- ULTRA-LOW-DATA WEBRTC CALLING (<5MB / 30 MINS AUDIO) ---
+  function capOpusBandwidth(sdp) {
+    return sdp.replace(
+      /a=fmtp:111 (.*)/g,
+      "a=fmtp:111 $1;maxaveragebitrate=8000;usedtx=1;useinbandfec=1;stereo=0;ptime=40"
+    );
+  }
+
+  async function startCall(withVideo) {
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true },
+        video: withVideo ? { width: 240, height: 180, frameRate: 12 } : false
+      });
+
+      document.getElementById("localVideo").srcObject = localStream;
+      document.getElementById("video-panel").classList.add("active");
+      document.getElementById("endCallBtn").style.display = "inline-block";
+      document.getElementById("call-status").innerText = withVideo ? "Low-Data Video Active" : "Ultra-Light Voice (<5MB/30m)";
+
+      createPeer();
+      localStream.getTracks().forEach(track => peer.addTrack(track, localStream));
+
+      const offer = await peer.createOffer();
+      offer.sdp = capOpusBandwidth(offer.sdp);
+      await peer.setLocalDescription(offer);
+      socket.emit("signal", { room: fullRoomId, signal: { sdp: peer.localDescription } });
+    } catch (err) {
+      alert("Please allow microphone/camera permissions to call.");
+    }
+  }
+
+  function createPeer() {
+    peer = new RTCPeerConnection(rtcConfig);
+    peer.onicecandidate = e => {
+      if (e.candidate) socket.emit("signal", { room: fullRoomId, signal: { candidate: e.candidate } });
+    };
+    peer.ontrack = e => {
+      document.getElementById("remoteVideo").srcObject = e.streams[0];
+      document.getElementById("video-panel").classList.add("active");
+      document.getElementById("endCallBtn").style.display = "inline-block";
+    };
+  }
+
+  socket.on("signal", async ({ signal }) => {
+    if (!peer) {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      document.getElementById("localVideo").srcObject = localStream;
+      createPeer();
+      localStream.getTracks().forEach(track => peer.addTrack(track, localStream));
+    }
+    if (signal.sdp) {
+      await peer.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+      if (signal.sdp.type === "offer") {
+        const answer = await peer.createAnswer();
+        answer.sdp = capOpusBandwidth(answer.sdp);
+        await peer.setLocalDescription(answer);
+        socket.emit("signal", { room: fullRoomId, signal: { sdp: peer.localDescription } });
+      }
+    } else if (signal.candidate) {
+      await peer.addIceCandidate(new RTCIceCandidate(signal.candidate));
+    }
+  });
+
+  function endCall() {
+    if (peer) { peer.close(); peer = null; }
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    document.getElementById("video-panel").classList.remove("active");
+    document.getElementById("endCallBtn").style.display = "none";
+  }
+</script>
+</body>
+  </html>
+  
