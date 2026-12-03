@@ -8,7 +8,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
     <style>
         :root {
-            --card-bg: rgba(18, 18, 24, 0.82);
+            --card-bg: rgba(18, 18, 24, 0.85);
             --border-color: rgba(255, 255, 255, 0.15);
             --text-main: #f8fafc;
             --text-muted: #cbd5e1;
@@ -24,65 +24,65 @@
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;
             background-size: cover; background-position: center; background-color: #121218;
             transition: opacity 1s ease-in-out;
-            filter: brightness(0.52);
+            filter: brightness(0.5);
         }
 
-        .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: 16px; position: relative; z-index: 2; padding-bottom: 90px; }
+        .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: 14px; position: relative; z-index: 2; padding-bottom: 95px; }
 
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
-        .logo-area h1 { font-size: 1.05rem; font-weight: 700; background: linear-gradient(135deg, #fff, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .connection-badge { font-size: 0.65rem; padding: 3px 8px; border-radius: 20px; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); }
+        .logo-area h1 { font-size: 1rem; font-weight: 700; background: linear-gradient(135deg, #fff, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .connection-badge { font-size: 0.6rem; padding: 3px 7px; border-radius: 20px; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
         .connection-badge.connected { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #86efac; }
 
         /* Setup / Connection Bar */
-        .config-bar { display: flex; gap: 6px; margin-bottom: 10px; }
+        .config-bar { display: flex; gap: 6px; margin-bottom: 8px; }
 
         /* Rotating Ticker Box */
         .ticker-box {
             background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color);
-            border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; text-align: center; min-height: 65px;
+            border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; text-align: center; min-height: 55px;
             display: flex; flex-direction: column; justify-content: center; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
             cursor: pointer;
         }
-        .ticker-category { font-size: 0.55rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 2px; font-weight: 700; }
-        .ticker-text { font-size: 0.8rem; color: var(--text-main); font-weight: 500; transition: opacity 0.4s ease; }
+        .ticker-category { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 2px; font-weight: 700; }
+        .ticker-text { font-size: 0.75rem; color: var(--text-main); font-weight: 500; transition: opacity 0.4s ease; }
 
-        /* Active Room Workspace */
-        .workspace { flex: 1; display: flex; flex-direction: column; background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 18px; padding: 12px; overflow: hidden; margin-bottom: 10px; min-height: 260px; }
-        .workspace-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
+        /* Active Room Workspace (Expanded to take full vertical space) */
+        .workspace { flex: 1; display: flex; flex-direction: column; background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 16px; padding: 10px; overflow: hidden; min-height: 320px; }
+        .workspace-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); }
         
         /* Chat Feed & Ephemeral Timer */
-        .chat-stream { flex: 1; overflow-y: auto; max-height: 220px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding-right: 4px; }
-        .message { max-width: 80%; padding: 8px 12px; border-radius: 12px; font-size: 0.82rem; position: relative; animation: fadeIn 0.3s ease; }
+        .chat-stream { flex: 1; overflow-y: auto; max-height: 280px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; padding-right: 4px; }
+        .message { max-width: 82%; padding: 8px 12px; border-radius: 12px; font-size: 0.8rem; position: relative; animation: fadeIn 0.3s ease; }
         .message.sent { background: linear-gradient(135deg, #db2777, #be185d); align-self: flex-end; border-bottom-right-radius: 3px; }
         .message.received { background: rgba(255, 255, 255, 0.12); align-self: flex-start; border-bottom-left-radius: 3px; }
-        .ephemeral-timer { font-size: 0.55rem; opacity: 0.7; display: block; margin-top: 3px; text-align: right; }
+        .ephemeral-timer { font-size: 0.5rem; opacity: 0.7; display: block; margin-top: 2px; text-align: right; }
 
         /* Input Controls */
         .chat-input-area { display: flex; gap: 6px; }
         input[type="text"], input[type="password"] {
             flex: 1; background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); border-radius: 10px;
-            padding: 10px 12px; color: #fff; font-size: 0.85rem; outline: none;
+            padding: 9px 12px; color: #fff; font-size: 0.8rem; outline: none;
         }
         input:focus { border-color: var(--accent); }
         button.action-btn {
             background: linear-gradient(135deg, #ec4899, #be185d); border: none; border-radius: 10px;
-            color: #fff; padding: 0 16px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+            color: #fff; padding: 0 14px; font-weight: 600; cursor: pointer; font-size: 0.8rem;
         }
 
         /* Bottom Room Navigation Dock (4 Little Buttons) */
         .bottom-dock {
-            position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(10, 10, 15, 0.9);
+            position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(10, 10, 15, 0.92);
             backdrop-filter: blur(16px); border-top: 1px solid var(--border-color);
-            padding: 10px 16px; display: flex; justify-content: space-around; gap: 6px; z-index: 90;
+            padding: 8px 12px; display: flex; justify-content: space-around; gap: 6px; z-index: 90;
         }
         .dock-btn {
-            flex: 1; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px;
-            padding: 8px 4px; text-align: center; cursor: pointer; transition: all 0.2s ease;
+            flex: 1; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 6px 2px; text-align: center; cursor: pointer; transition: all 0.2s ease;
         }
-        .dock-btn.active { border-color: var(--accent); background: rgba(236, 72, 153, 0.15); box-shadow: 0 0 12px var(--accent-glow); }
-        .dock-btn span { display: block; font-size: 0.7rem; font-weight: 600; color: var(--text-main); }
-        .dock-btn small { display: block; font-size: 0.55rem; color: var(--text-muted); }
+        .dock-btn.active { border-color: var(--accent); background: rgba(236, 72, 153, 0.2); box-shadow: 0 0 12px var(--accent-glow); }
+        .dock-btn span { display: block; font-size: 0.65rem; font-weight: 600; color: var(--text-main); }
+        .dock-btn small { display: block; font-size: 0.5rem; color: var(--text-muted); }
 
         /* Modal Overlay for PIN */
         .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 100; display: none; }
@@ -100,7 +100,7 @@
     <div class="app-container">
         <header>
             <div class="logo-area">
-                <h1 id="headerTitle">Our Private Space - Lobby</h1>
+                <h1 id="headerTitle">Our Private Space</h1>
             </div>
             <div id="connectionStatus" class="connection-badge">Disconnected</div>
         </header>
@@ -119,12 +119,10 @@
         <!-- Active Room Workspace with Isolated Persistent Chat History -->
         <div class="workspace">
             <div class="workspace-header">
-                <span id="currentRoomLabel" style="font-weight: 600; font-size: 0.85rem;">Lobby Room</span>
-                <span style="font-size: 0.65rem; color: #a1a1aa;">⚡ 15s Ephemeral</span>
+                <span id="currentRoomLabel" style="font-weight: 600; font-size: 0.8rem;">Lobby Room</span>
+                <span style="font-size: 0.6rem; color: #a1a1aa;">⚡ 15s Ephemeral</span>
             </div>
-            <div id="chatStream" class="chat-stream">
-                <!-- Chat items populated per room -->
-            </div>
+            <div id="chatStream" class="chat-stream"></div>
             <div class="chat-input-area">
                 <input type="text" id="messageInput" placeholder="Type a secure message..." onkeypress="handleKeyPress(event)">
                 <button class="action-btn" onclick="sendMessage()">Send</button>
@@ -168,7 +166,6 @@
     <script>
         const basePath = window.location.pathname.includes('/our-private-space') ? '/our-private-space/' : './';
 
-        // Room Backgrounds
         const ROOM_BACKGROUNDS = {
             lobby: [basePath + "Main BG.jpg", basePath + "Main BG9.jpg"],
             business: [basePath + "Brand.jpg", basePath + "Brand 1.jpg", basePath + "Brand 2.jpg", basePath + "Brand 3.jpg"],
@@ -176,7 +173,6 @@
             naughty: [basePath + "Naughty.jpg", basePath + "Naughty 1.jpg", basePath + "Naughty 2.jpg", basePath + "Naughty 3.jpg", basePath + "Naughty 4.jpg", basePath + "Naughty 5.jpg", basePath + "Naughty 6.jpg", basePath + "Naughty 7.jpg", basePath + "Naughty 8.jpg"]
         };
 
-        // Isolated Chat Histories per Room
         const roomHistories = {
             lobby: [{ text: "Welcome to the Lobby sanctuary. Messages auto-delete after 15s.", type: "received" }],
             business: [{ text: "Business & Growth strategy chat initialized.", type: "received" }],
@@ -208,7 +204,6 @@
             bgInterval = setInterval(changeBg, 6000);
         }
 
-        // --- QUOTES ENGINE ---
         const QUOTE_LIBRARY = [
             { cat: "Secret Devotion", text: "In a noisy world, your mind is my favorite sanctuary." },
             { cat: "Secret Devotion", text: "Every distance between us is just temporary arithmetic." },
@@ -236,7 +231,6 @@
         }
         setInterval(rotateQuote, 6000);
 
-        // --- PEERJS CHAT ---
         let peer, conn;
         const secretPIN = "2026";
 
@@ -270,7 +264,6 @@
         function setupConnection() {
             if(!conn) return;
             conn.on('data', (data) => {
-                // data format: { room: 'business', text: 'hello' }
                 if(data && data.room && data.text) {
                     roomHistories[data.room].push({ text: data.text, type: 'received' });
                     if(currentRoom === data.room) {
@@ -319,7 +312,6 @@
             stream.scrollTop = stream.scrollHeight;
         }
 
-        // --- ROOM SWITCHING & PIN LOGIC ---
         let pendingRoom = '';
 
         function switchRoom(roomName, btnElement) {
