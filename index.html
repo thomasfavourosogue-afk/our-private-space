@@ -27,64 +27,65 @@
             filter: brightness(0.5);
         }
 
-        .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: 14px; position: relative; z-index: 2; padding-bottom: 95px; }
+        .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: 16px; position: relative; z-index: 2; padding-bottom: 90px; }
 
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); }
-        .logo-area h1 { font-size: 1rem; font-weight: 700; background: linear-gradient(135deg, #fff, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .connection-badge { font-size: 0.6rem; padding: 3px 7px; border-radius: 20px; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
+        .logo-area h1 { font-size: 1.1rem; font-weight: 700; background: linear-gradient(135deg, #fff, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+        .connection-badge { font-size: 0.65rem; padding: 3px 8px; border-radius: 20px; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
         .connection-badge.connected { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #86efac; }
 
-        /* Setup / Connection Bar */
-        .config-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+        .config-bar { display: flex; gap: 6px; margin-bottom: 12px; }
 
         /* Rotating Ticker Box */
         .ticker-box {
             background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color);
-            border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; text-align: center; min-height: 55px;
+            border-radius: 14px; padding: 12px; margin-bottom: 15px; text-align: center; min-height: 70px;
             display: flex; flex-direction: column; justify-content: center; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
             cursor: pointer;
         }
-        .ticker-category { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 2px; font-weight: 700; }
-        .ticker-text { font-size: 0.75rem; color: var(--text-main); font-weight: 500; transition: opacity 0.4s ease; }
+        .ticker-category { font-size: 0.55rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 3px; font-weight: 700; }
+        .ticker-text { font-size: 0.82rem; color: var(--text-main); font-weight: 500; transition: opacity 0.4s ease; }
 
-        /* Active Room Workspace (Expanded to take full vertical space) */
-        .workspace { flex: 1; display: flex; flex-direction: column; background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 16px; padding: 10px; overflow: hidden; min-height: 320px; }
-        .workspace-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); }
+        /* Bottom Room Navigation Dock (4 Buttons locked to bottom) */
+        .bottom-dock {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(10, 10, 15, 0.92);
+            backdrop-filter: blur(16px); border-top: 1px solid var(--border-color);
+            padding: 10px 16px; display: flex; justify-content: space-around; gap: 8px; z-index: 90;
+        }
+        .dock-btn {
+            flex: 1; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 10px 4px; text-align: center; cursor: pointer; transition: all 0.2s ease;
+        }
+        .dock-btn:hover { border-color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+        .dock-btn span { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-main); }
+        .dock-btn small { display: block; font-size: 0.55rem; color: var(--text-muted); }
+
+        /* Active Room Workspace (Hidden until a button is clicked) */
+        .workspace { display: none; flex: 1; flex-direction: column; background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 18px; padding: 12px; overflow: hidden; margin-bottom: 15px; min-height: 360px; }
+        .workspace-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
         
-        /* Chat Feed & Ephemeral Timer */
-        .chat-stream { flex: 1; overflow-y: auto; max-height: 280px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; padding-right: 4px; }
-        .message { max-width: 82%; padding: 8px 12px; border-radius: 12px; font-size: 0.8rem; position: relative; animation: fadeIn 0.3s ease; }
+        /* Permanent Chat Stream */
+        .chat-stream { flex: 1; overflow-y: auto; max-height: 300px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding-right: 4px; }
+        .message { max-width: 82%; padding: 9px 13px; border-radius: 12px; font-size: 0.82rem; position: relative; animation: fadeIn 0.3s ease; word-break: break-word; }
         .message.sent { background: linear-gradient(135deg, #db2777, #be185d); align-self: flex-end; border-bottom-right-radius: 3px; }
         .message.received { background: rgba(255, 255, 255, 0.12); align-self: flex-start; border-bottom-left-radius: 3px; }
-        .ephemeral-timer { font-size: 0.5rem; opacity: 0.7; display: block; margin-top: 2px; text-align: right; }
+        .permanent-tag { font-size: 0.5rem; opacity: 0.6; display: block; margin-top: 2px; text-align: right; }
 
         /* Input Controls */
         .chat-input-area { display: flex; gap: 6px; }
         input[type="text"], input[type="password"] {
             flex: 1; background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); border-radius: 10px;
-            padding: 9px 12px; color: #fff; font-size: 0.8rem; outline: none;
+            padding: 10px 12px; color: #fff; font-size: 0.85rem; outline: none;
         }
         input:focus { border-color: var(--accent); }
         button.action-btn {
             background: linear-gradient(135deg, #ec4899, #be185d); border: none; border-radius: 10px;
-            color: #fff; padding: 0 14px; font-weight: 600; cursor: pointer; font-size: 0.8rem;
+            color: #fff; padding: 0 16px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
         }
 
-        /* Bottom Room Navigation Dock (4 Little Buttons) */
-        .bottom-dock {
-            position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(10, 10, 15, 0.92);
-            backdrop-filter: blur(16px); border-top: 1px solid var(--border-color);
-            padding: 8px 12px; display: flex; justify-content: space-around; gap: 6px; z-index: 90;
-        }
-        .dock-btn {
-            flex: 1; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px;
-            padding: 6px 2px; text-align: center; cursor: pointer; transition: all 0.2s ease;
-        }
-        .dock-btn.active { border-color: var(--accent); background: rgba(236, 72, 153, 0.2); box-shadow: 0 0 12px var(--accent-glow); }
-        .dock-btn span { display: block; font-size: 0.65rem; font-weight: 600; color: var(--text-main); }
-        .dock-btn small { display: block; font-size: 0.5rem; color: var(--text-muted); }
+        .back-btn { background: rgba(255,255,255,0.1); border: 1px solid var(--border-color); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
 
-        /* Modal Overlay for PIN */
+        /* PIN Modal for Naughty Room */
         .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 100; display: none; }
         .modal-box { background: #18181b; border: 1px solid var(--border-color); padding: 20px; border-radius: 16px; width: 85%; max-width: 300px; text-align: center; }
         .modal-box h3 { margin-bottom: 8px; font-size: 1rem; }
@@ -100,7 +101,7 @@
     <div class="app-container">
         <header>
             <div class="logo-area">
-                <h1 id="headerTitle">Our Private Space</h1>
+                <h1 onclick="goHome()" title="Back to Home">Our Private Space</h1>
             </div>
             <div id="connectionStatus" class="connection-badge">Disconnected</div>
         </header>
@@ -116,35 +117,36 @@
             <div id="tickerText" class="ticker-text">Tap here to load thoughts...</div>
         </div>
 
-        <!-- Active Room Workspace with Isolated Persistent Chat History -->
-        <div class="workspace">
+        <!-- ACTIVE ROOM WORKSPACE (Hidden by default until a room button is clicked) -->
+        <div id="workspace" class="workspace">
             <div class="workspace-header">
-                <span id="currentRoomLabel" style="font-weight: 600; font-size: 0.8rem;">Lobby Room</span>
-                <span style="font-size: 0.6rem; color: #a1a1aa;">⚡ 15s Ephemeral</span>
+                <button class="back-btn" onclick="goHome()">← Home</button>
+                <span id="currentRoomTitle" style="font-weight: 600; font-size: 0.85rem;">Room</span>
+                <span style="font-size: 0.6rem; color: #a1a1aa;">🔒 Permanent</span>
             </div>
             <div id="chatStream" class="chat-stream"></div>
             <div class="chat-input-area">
-                <input type="text" id="messageInput" placeholder="Type a secure message..." onkeypress="handleKeyPress(event)">
+                <input type="text" id="messageInput" placeholder="Type a permanent memory..." onkeypress="handleKeyPress(event)">
                 <button class="action-btn" onclick="sendMessage()">Send</button>
             </div>
         </div>
     </div>
 
-    <!-- Bottom Navigation Dock (4 Room Buttons) -->
+    <!-- BOTTOM ROOM NAVIGATION DOCK (4 Buttons Fixed at the Bottom) -->
     <div class="bottom-dock">
-        <div class="dock-btn active" onclick="switchRoom('lobby', this)" id="btn-lobby">
+        <div class="dock-btn" onclick="openRoom('lobby')">
             <span>Lobby</span>
             <small>Shared</small>
         </div>
-        <div class="dock-btn" onclick="switchRoom('business', this)" id="btn-business">
+        <div class="dock-btn" onclick="openRoom('business')">
             <span>Business</span>
             <small>Strategy</small>
         </div>
-        <div class="dock-btn" onclick="switchRoom('serious', this)" id="btn-serious">
+        <div class="dock-btn" onclick="openRoom('serious')">
             <span>Serious</span>
             <small>Deep Anchor</small>
         </div>
-        <div class="dock-btn" onclick="switchRoom('naughty', this)" id="btn-naughty">
+        <div class="dock-btn" onclick="openRoom('naughty')">
             <span>Naughty</span>
             <small>🔒 Locked</small>
         </div>
@@ -167,6 +169,7 @@
         const basePath = window.location.pathname.includes('/our-private-space') ? '/our-private-space/' : './';
 
         const ROOM_BACKGROUNDS = {
+            home: [basePath + "Main BG.jpg", basePath + "Main BG9.jpg"],
             lobby: [basePath + "Main BG.jpg", basePath + "Main BG9.jpg"],
             business: [basePath + "Brand.jpg", basePath + "Brand 1.jpg", basePath + "Brand 2.jpg", basePath + "Brand 3.jpg"],
             serious: [basePath + "Main BG.jpg", basePath + "Main BG9.jpg"],
@@ -174,21 +177,21 @@
         };
 
         const roomHistories = {
-            lobby: [{ text: "Welcome to the Lobby sanctuary. Messages auto-delete after 15s.", type: "received" }],
+            lobby: [{ text: "Welcome to the Lobby sanctuary. All memories kept forever.", type: "received" }],
             business: [{ text: "Business & Growth strategy chat initialized.", type: "received" }],
             serious: [{ text: "Serious Talk anchor room. Speak your truth.", type: "received" }],
             naughty: [{ text: "Welcome behind closed doors... 🔥", type: "received" }]
         };
 
-        let currentRoom = 'lobby';
+        let currentRoom = 'home';
         let bgIndex = 0;
         let bgInterval;
 
-        function startBgCarousel(room) {
+        function startBgCarousel(roomKey) {
             if (bgInterval) clearInterval(bgInterval);
             bgIndex = 0;
             const bgElement = document.getElementById('bgCarousel');
-            const images = ROOM_BACKGROUNDS[room];
+            const images = ROOM_BACKGROUNDS[roomKey] || ROOM_BACKGROUNDS.home;
 
             function changeBg() {
                 if(!bgElement || !images || images.length === 0) return;
@@ -306,7 +309,7 @@
             roomHistories[currentRoom].forEach(msg => {
                 const div = document.createElement('div');
                 div.className = `message ${msg.type}`;
-                div.innerHTML = `${msg.text}<span class="ephemeral-timer">15s auto-delete</span>`;
+                div.innerHTML = `${msg.text}<span class="permanent-tag">Permanent memory</span>`;
                 stream.appendChild(div);
             });
             stream.scrollTop = stream.scrollHeight;
@@ -314,21 +317,20 @@
 
         let pendingRoom = '';
 
-        function switchRoom(roomName, btnElement) {
+        function openRoom(roomName) {
             if(roomName === 'naughty') {
                 pendingRoom = roomName;
                 document.getElementById('pinModal').style.display = 'flex';
                 return;
             }
-            executeRoomSwitch(roomName, btnElement);
+            launchRoomWorkspace(roomName);
         }
 
         function verifyPin() {
             const pinInput = document.getElementById('pinInput');
             if(pinInput && pinInput.value === secretPIN) {
                 closePinModal();
-                const naughtyBtn = document.getElementById('btn-naughty');
-                executeRoomSwitch(pendingRoom, naughtyBtn);
+                launchRoomWorkspace(pendingRoom);
                 pinInput.value = '';
             } else {
                 alert("Incorrect PIN!");
@@ -339,24 +341,27 @@
             document.getElementById('pinModal').style.display = 'none'; 
         }
 
-        function executeRoomSwitch(roomName, btnElement) {
+        function launchRoomWorkspace(roomName) {
             currentRoom = roomName;
-            document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
-            if(btnElement) btnElement.classList.add('active');
-
-            document.getElementById('currentRoomLabel').innerText = roomName.charAt(0).toUpperCase() + roomName.slice(1) + " Room";
-            document.getElementById('headerTitle').innerText = "Our Private Space - " + roomName.charAt(0).toUpperCase() + roomName.slice(1);
+            document.getElementById('workspace').style.display = 'flex';
+            document.getElementById('currentRoomTitle').innerText = roomName.charAt(0).toUpperCase() + roomName.slice(1) + " Room";
             
             startBgCarousel(roomName);
             renderChatStream();
         }
 
+        function goHome() {
+            currentRoom = 'home';
+            document.getElementById('workspace').style.display = 'none';
+            startBgCarousel('home');
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             initPeer();
             rotateQuote();
-            startBgCarousel('lobby');
-            renderChatStream();
+            startBgCarousel('home');
         });
     </script>
 </body>
-</html>
+    </html>
+    
